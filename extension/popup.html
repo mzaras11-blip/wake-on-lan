@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<title>Wake on LAN</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header class="app-header">
+  <span class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M12 2.5v7.5"/>
+      <path d="M6.2 5.8a8 8 0 1 0 11.6 0"/>
+    </svg>
+  </span>
+  <div>
+    <h1>Wake on LAN</h1>
+    <p class="tagline">Wake your computers over your home network.</p>
+  </div>
+</header>
+
+<main>
+  <div id="helperStatus" class="helper-status checking" role="status">
+    Checking for the Wake on LAN helper&hellip;
+  </div>
+
+  <p class="intro">
+    Tap a computer&rsquo;s power button and the helper app on this PC sends
+    its wake-up signal (a &ldquo;magic packet&rdquo;) over your network.
+  </p>
+
+  <section id="deviceSection">
+    <div class="section-head">
+      <h2>Your computers</h2>
+      <button type="button" class="btn btn-small" id="addToggleBtn">Add a computer</button>
+    </div>
+    <div id="emptyState" class="empty" hidden>
+      <p>No computers yet.</p>
+      <button type="button" class="btn btn-primary" id="prefillBtn">Add Michael&rsquo;s PC</button>
+      <button type="button" class="btn" id="emptyAddBtn">Add a different computer</button>
+    </div>
+    <div id="deviceList"></div>
+  </section>
+
+  <section id="formSection" class="card" hidden>
+    <h2 id="formTitle">Add a computer</h2>
+    <form id="deviceForm" novalidate>
+      <input type="hidden" id="fieldId">
+      <label>
+        Name
+        <input type="text" id="fieldName" placeholder="e.g. Office PC" autocomplete="off">
+      </label>
+      <label>
+        MAC address
+        <input type="text" id="fieldMac" placeholder="08:BF:B8:3F:B9:A8" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <label>
+        Broadcast address
+        <input type="text" id="fieldBroadcast" placeholder="192.168.1.255" autocomplete="off" spellcheck="false">
+      </label>
+      <label>
+        Port
+        <input type="number" id="fieldPort" value="9" min="1" max="65535" inputmode="numeric">
+      </label>
+      <p class="form-error" id="formError" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="formSaveBtn">Save</button>
+        <button type="button" class="btn" id="formCancelBtn">Cancel</button>
+      </div>
+    </form>
+    <p class="hint">
+      The MAC address is the network card&rsquo;s hardware address. On Windows:
+      Settings &rarr; Network &rarr; Ethernet, or run <code>ipconfig /all</code>.
+      The broadcast address is your network&rsquo;s address ending in .255 —
+      for most home networks it&rsquo;s 192.168.1.255 or 192.168.0.255.
+    </p>
+  </section>
+
+  <section id="logSection">
+    <div class="section-head">
+      <h2>Wake log</h2>
+      <button type="button" class="btn btn-small" id="clearLogBtn">Clear log</button>
+    </div>
+    <p class="empty-log" id="emptyLog">Nothing yet. Wake a computer and it will show up here.</p>
+    <div id="logList"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Everything stays on this PC — no accounts, no tracking. The helper and
+  this extension run on this PC, so they can wake other computers while this
+  PC is on; they can&rsquo;t wake this PC while it&rsquo;s asleep.</p>
+</footer>
+
+<script src="packet.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -36,6 +36,25 @@ A web page can't send UDP, so the app follows the house formula:
   Wake builds the packet and shows the device's settings with copy
   buttons for use in any sender app. It never pretends a signal was sent.
 
+## Chrome extension (desktop companion)
+
+`extension/` is a Manifest V3 Chrome extension with the same computer
+list and Wake buttons in a toolbar popup (devices and log in
+`chrome.storage.local`). A Chrome extension can't send UDP either, so
+its Wake button calls a small native messaging helper
+(`extension/native-host/wol_host.py`, host name
+`com.swishgame.wakeonlan`) that runs on the PC and broadcasts the same
+verified packet. The helper is registered per Windows user by
+`install-host.ps1` — full steps in `extension/INSTALL.md`.
+
+- Extension ID (fixed by the public key pinned in the manifest):
+  `ikgophcpcbckhccdbjempjahdlnegkoo`
+- The extension + helper run on the PC, so they wake *other* computers
+  while the PC is on; they cannot wake the PC itself while it's
+  asleep. The signing private key (`extension-key.pem`, project root)
+  is git-ignored and only needed to preserve that ID for a future
+  Chrome Web Store packaging.
+
 ## Project layout
 
 ```
@@ -52,8 +71,16 @@ wake-on-lan-app/
 │       ├── Info.plist           Bundle com.swishgame.wakeonlan, iOS 17.0 floor
 │       ├── PrivacyInfo.xcprivacy
 │       └── Assets.xcassets/     AppIcon is a PLACEHOLDER (power glyph) — real art later
+├── extension/            Chrome extension (MV3) + Windows native helper
+│   ├── manifest.json     Fixed extension ID via pinned public key
+│   ├── popup.html / popup.css / popup.js   Device list, Wake buttons, log
+│   ├── packet.js         Same verified packet builder as web/
+│   ├── icons/            16/32/48/128, resized from the iOS placeholder icon
+│   ├── native-host/      wol_host.py + wol_host.bat + install/uninstall .ps1
+│   └── INSTALL.md        Helper install + Load unpacked + test steps
 ├── tools/
-│   └── verify-packet.js  Node test for the packet builder
+│   ├── verify-packet.js  Node test for the packet builder
+│   └── verify-wol-host.py  Tests for the extension's Python helper
 ├── codemagic.yaml        Codemagic pipeline (mirrors Santa Countdown Timer)
 └── README.md
 ```
@@ -71,6 +98,18 @@ node tools/verify-packet.js
 Asserts the packet for Michael's MAC (08-BF-B8-3F-B9-A8) is exactly
 102 bytes — 6×0xFF, then the MAC repeated 16 times — for every accepted
 MAC format, and that bad input throws instead of building a wrong packet.
+
+For the Chrome extension's Python helper:
+
+```
+python3 tools/verify-wol-host.py
+```
+
+Checks the packet path (exact 102-byte packet, SO_BROADCAST, 3 copies,
+correct destination — via a recording socket stand-in, since the dev
+sandbox blocks outbound UDP) and the native messaging protocol path
+(ping reply, bad-input error reply, clean exit) against the real host
+process.
 
 The Swift side cannot be compiled on the Linux dev box; the first real
 compile check is the Codemagic **iOS Unsigned (demo)** workflow.
